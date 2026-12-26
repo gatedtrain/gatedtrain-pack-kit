@@ -1,0 +1,66 @@
+# Build the sdist and wheel of a release tag, run the release gate, and publish them to PyPI with Trusted Publishing
+# (OIDC; no API token). PyPI must trust this repository, this workflow file and the `pypi` environment: that is set up
+# on pypi.org by the owner BEFORE the first tag (a "pending publisher" for the project name gatedtrain-pack-kit).
+# Runs on a pushed tag `v*`, or by hand for an existing tag (Actions > release > Run workflow).
+# NOT YET USED: no repository, tag or PyPI project exists; publishing needs the owner's separate approval.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Check that the tag names the package version
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          version=$(python -c 'import re; print(re.search(r"__version__ = \"([^\"]+)\"", open("src/gatedtrain_pack_kit/__init__.py").read()).group(1))')
+          test "$TAG" = "v$version" || { echo "tag $TAG does not match version $version"; exit 1; }
+      - run: python -m pip install build==1.2.2.post1 twine==6.1.0 "gatedtrain==0.8.0"
+      - run: python -m pip install -e .
+      # The kit's tests against every framework version that test.yml lists (a test keeps the two files in step).
+      - run: python -m unittest discover -s tests -t tests
+      - run: python -m pip install "gatedtrain==0.8.1"
+      - run: python -m unittest discover -s tests -t tests
+      # The release gate builds the sdist and wheel ONCE, checks them (twine check --strict, members, the sdist's own tests,
+      # install into a fresh venv, version agreement) and copies those same files to dist/. dist/ is uploaded as it is:
+      # there is no second build (a test fails if one is added).
+      - run: python tools/check_package.py --outdir dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/gatedtrain-pack-kit/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
