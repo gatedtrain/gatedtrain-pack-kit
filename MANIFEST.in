@@ -1,0 +1,7 @@
+# The sdist carries what its own tests read (review N-3): the changelog, the release tools, the workflows and the tests.
+include CHANGELOG.md
+recursive-include tools *.py
+recursive-include tests *.py
+include .github/workflows/*.yml
+include docs/RELEASE.md
+include docs/FRAMEWORK-REQUEST.md

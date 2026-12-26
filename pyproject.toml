@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]      # 77: PEP 639 licence expression and licence-files (68 fails the build)
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gatedtrain-pack-kit"
+dynamic = ["version"]
+description = "Shared, trust-free building blocks for gatedtrain scenario packs"
+readme = "README.md"
+keywords = ["gatedtrain", "post-training", "scenario-pack"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+requires-python = ">=3.12,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["gatedtrain>=0.8.0,<0.9"]
+
+[tool.setuptools.dynamic]
+version = { attr = "gatedtrain_pack_kit.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gatedtrain_pack_kit = ["py.typed", "_fakevllm/vllm/*.py"]
+
+[project.scripts]
+gatedtrain-pack-kit = "gatedtrain_pack_kit.__main__:main"
