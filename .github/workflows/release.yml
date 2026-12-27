@@ -2,7 +2,7 @@
 # (OIDC; no API token). PyPI must trust this repository, this workflow file and the `pypi` environment: that is set up
 # on pypi.org by the owner BEFORE the first tag (a "pending publisher" for the project name gatedtrain-pack-kit).
 # Runs on a pushed tag `v*`, or by hand for an existing tag (Actions > release > Run workflow).
-# NOT YET USED: no repository, tag or PyPI project exists; publishing needs the owner's separate approval.
+# Publishing needs the approval of the `pypi` environment (required reviewers); see docs/RELEASE.md.
 name: release
 
 on:

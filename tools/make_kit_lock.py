@@ -1,4 +1,4 @@
-"""Write the one-file pin a pack's CI installs the kit from, until the kit is on PyPI.
+"""Write the one-file pin a pack's CI can install the kit from (a wheel URL with its hash) instead of PyPI.
 
 The pin is a pip requirement, `gatedtrain-pack-kit @ <wheel URL>#sha256=<hex>`, with a provenance header (what, from
 where, built by whom, when; engineering standards 3). pip checks the fragment hash of a direct URL, so a moved tag or a
@@ -69,7 +69,7 @@ def render(*, wheel: Path, url: str, commit: str, built_by: str, built_on: str) 
         raise ValueError("built-by is one line of printable ASCII (no control or separator character)")
     digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
     return (
-        "# Pin of gatedtrain-pack-kit for the packs' CI, until the kit is on PyPI. Owner-side; do not edit by hand.\n"
+        "# Pin of gatedtrain-pack-kit for a pack's CI that installs the kit from a wheel URL instead of PyPI. Owner-side; do not edit by hand.\n"
         f"# version: {match.group(1)}\n"
         f"# commit: {commit}\n"
         f"# built by: {built_by}\n"

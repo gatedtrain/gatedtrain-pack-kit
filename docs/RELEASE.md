@@ -2,7 +2,10 @@
 
 What the owner does by hand, and what the release workflow (`.github/workflows/release.yml`) does after that. Nothing in this
 repository publishes anything by itself: the workflow runs only when a tag is pushed (or started by hand), and its publish job
-waits for an approval. **Version 0.1.0 has not been released**; every step below is still to do.
+waits for an approval.
+
+**Status**: steps 1 to 3 and 5 are done (the repository, its rules, the first push, and the wording of the tree); steps 4, 6 and 7
+are the owner's; the release happens when the tag is pushed and the `pypi` environment is approved. Nothing is published before that.
 
 ## What the workflow does
 
@@ -71,8 +74,13 @@ Do the steps in this order. Steps 2 to 5 need the GitHub organisation and PyPI a
    `release.yml`, environment = `pypi`. The project is created by the first publish.
 5. **Make the tree say it is released.** In the commit that will be tagged, change the lines that are true only before the release:
    the README sentence "Version 0.1.0 is prepared, not published" and its last Known limit "No remote repository, tag or PyPI release
-   exists yet", the `CHANGELOG.md` heading "0.1.0 (unreleased: prepared, not tagged, not published)" (give it the release date) and
-   its last Known limit, and the install section (the pin file stays until a pack drops it). The sdist and wheel carry these files.
+   exists yet", the `CHANGELOG.md` heading "0.1.0 (unreleased: prepared, not tagged, not published)" and its last Known limit, and the
+   install section (the pin file stays until a pack drops it). The sdist and wheel carry these files.
+
+   **Done 2026-12-27** (pull request on `docs/pre-release-wording`): README says "first release" and installs from PyPI, the changelog
+   heading is "0.1.0 (first release)" with the pre-release statements replaced, and the comment of `release.yml` no longer says it is
+   unused. These statements are true once the tag is pushed and the `pypi` environment approved; if the release fails, fix the
+   release first, the wording stays. Tests keep the stale phrases out.
 6. **Tag.** On the commit whose `test` run is green: `git tag -a v0.1.0 -m "gatedtrain-pack-kit 0.1.0"`, then
    `git push <remote> refs/tags/v0.1.0`. The build job starts; when it is green, open the run and **approve** the `pypi`
    environment. If the build job is red, nothing was published: fix, delete the tag (owner only) and tag the fixed commit.
