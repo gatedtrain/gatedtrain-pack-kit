@@ -373,6 +373,15 @@ class WorkflowTest(unittest.TestCase):
         tested = self.versions("release.yml", r"gatedtrain==([0-9.]+)")
         self.assertEqual(min(tested, key=lambda v: tuple(map(int, v.split(".")))), floor)
 
+    def test_the_ci_package_job_has_the_framework_the_gates_sdist_tests_import(self) -> None:      # found by the first CI run
+        text = (ROOT / ".github" / "workflows" / "test.yml").read_text(encoding="utf-8")
+        job = text.split("  package:")[1]
+        matrix = re.search(r'gatedtrain:\s*\[([^\]]*)\]', text).group(1)
+        listed = re.findall(r'"([0-9.]+)"', matrix)
+        installed = re.findall(r"gatedtrain==([0-9.]+)", job)
+        self.assertEqual(len(installed), 1, job)             # the gate runs the sdist's tests, which import gatedtrain
+        self.assertIn(installed[0], listed)
+
     def test_every_action_is_pinned_to_a_full_commit(self) -> None:
         for name in ("test.yml", "release.yml"):
             text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
