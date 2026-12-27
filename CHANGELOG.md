@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased: prepared, not tagged, not published)
+## 0.1.0 (first release)
 
 First release, extracted from gatedtrain-pack-text-task and hardened by two independent reviews and the fixes they led to.
 Behaviour changes from the prototype:
@@ -26,7 +26,7 @@ Behaviour changes from the prototype:
 - `contract` is **provisional**; blank files do not satisfy it; `new` and `check` say so. `testing.scan_machine_facts`
   reports every match on a line and ignores `name@0.1`. `--help` exits 0.
 - Packaging: setuptools floor 77 (the SPDX licence needs it), one version source, `py.typed`, release workflow with
-  trusted publishing (not yet used), pin recipe `tools/make_kit_lock.py` (every field a closed grammar: no line separator in
+  trusted publishing, pin recipe `tools/make_kit_lock.py` (every field a closed grammar: no line separator in
   `--built-by` or the URL, no credentials in the URL, a real calendar date); the sdist carries the changelog, the tools and
   the tests, and the release gate runs the sdist's own tests.
 
@@ -83,4 +83,5 @@ Behaviour changes from the prototype:
   `workflow_dispatch` kept for re-running an existing tag. These are repository-host and PyPI settings that the repository cannot
   show or enforce; `docs/RELEASE.md` says how to set them. The workflow builds once, through the release gate, and uploads exactly
   the files the gate checked.
-- No remote repository, tag or PyPI release exists yet; install from the pin file (README) until then.
+- This is the first release: there is no earlier version to upgrade from. A pack that installed the kit from a pin file before the
+  PyPI release may keep it (README).

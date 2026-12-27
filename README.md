@@ -1,7 +1,7 @@
 # gatedtrain-pack-kit
 
 Shared building blocks for gatedtrain scenario packs, extracted from `gatedtrain-pack-text-task`. **Version 0.1.0 is
-prepared, not published**; the API below is marked stable or provisional.
+the first release**; the API below is marked stable or provisional.
 
 The kit holds **no trust logic**: the sealed set, the alpha ledger and the gate decisions stay in `gatedtrain`. It owns
 no rule id: every refusal takes the calling pack's id (`TASK-3`, ...), and the framework's prefixes (`AN`, `IMG`, `SYN`,
@@ -20,20 +20,23 @@ no rule id: every refusal takes the calling pack's id (`TASK-3`, ...), and the f
 
 ## Install
 
-Until the kit is on PyPI, a pack's CI installs it from **one pin file** with the wheel's hash and a provenance header,
-`requirements-kit.txt`, written by the owner after a kit release:
+    python -m pip install "gatedtrain-pack-kit>=0.1,<0.2"
+
+The release workflow publishes the kit to PyPI (trusted publishing, `.github/workflows/release.yml`; `docs/RELEASE.md`). A pack's own
+`pyproject.toml` keeps the plain dependency `gatedtrain-pack-kit>=0.1,<0.2`.
+
+A pack whose CI installed the kit from **one pin file** before the PyPI release, with the wheel's hash and a provenance header,
+`requirements-kit.txt`, written by the owner, may keep it until the pack drops it:
 
     python tools/make_kit_lock.py --wheel dist/gatedtrain_pack_kit-<v>-py3-none-any.whl \
         --url <https URL of that wheel> --commit <40-hex commit> --built-by "<who or which CI run>" \
         --out requirements-kit.txt
 
 and a pack's workflow runs `python -m pip install -r requirements-kit.txt` before `python -m pip install -e .`. pip checks
-the `#sha256=` fragment of a direct URL, so a moved tag or a replaced asset fails. The pack's own `pyproject.toml` keeps the
-plain dependency `gatedtrain-pack-kit>=0.1,<0.2`, which the pin satisfies. The tool refuses a branch, a short commit, a
+the `#sha256=` fragment of a direct URL, so a moved tag or a replaced asset fails. The pin satisfies the pack's dependency. The tool refuses a branch, a short commit, a
 dev version, a URL that does not name the wheel or carries credentials, a query, a fragment, an empty segment, a bad port, or a dot
 segment or separator (also percent-encoded, as `%2e%2e` or `%2f`), a `built-by` or
-URL with a control or line-separator character, and a date that is not a calendar day; it never overwrites a file. After the PyPI release (trusted
-publishing, `.github/workflows/release.yml`) the pin file and the extra step go away.
+URL with a control or line-separator character, and a date that is not a calendar day; it never overwrites a file. A pack that installs from PyPI needs neither the pin file nor the extra step.
 
 Do not copy kit code into a pack, and do not put the kit on `PYTHONPATH` in CI: an installed pack would not have it.
 
@@ -91,4 +94,4 @@ what it needs from the owner, and what it does, is in `docs/RELEASE.md`.
 - Release trigger policy: a tag ruleset on `v*`, required reviewers on the `pypi` environment, and `workflow_dispatch` kept for
   re-running an existing tag. These are repository-host and PyPI settings that the repository cannot show or enforce
   (`docs/RELEASE.md`).
-- No remote repository, tag or PyPI release exists yet.
+- This is the first release: there is no earlier version to upgrade from.

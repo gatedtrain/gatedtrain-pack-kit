@@ -87,7 +87,7 @@ class ReleaseDocMatchesWorkflowTest(unittest.TestCase):
             self.assertNotIn(stale, self.doc)
             self.assertNotIn(stale, (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
         self.assertIn("There is no second build", self.doc)
-        self.assertIn("has not been released", self.doc)
+        self.assertIn("the release happens when the tag is pushed", self.doc)        # the status line of the release doc
 
     # decision 2 (owner, 2026-12-20): tag ruleset + required reviewers on `pypi`, `workflow_dispatch` kept for re-runs
 
@@ -134,6 +134,29 @@ class FrameworkRequestTest(unittest.TestCase):
         for doc in ("docs/RELEASE.md", "docs/FRAMEWORK-REQUEST.md"):
             for ref in re.findall(r"`(docs/[A-Za-z0-9_./-]+\.md)`", (ROOT / doc).read_text(encoding="utf-8")):
                 self.assertTrue((ROOT / ref).is_file(), f"{doc} refers to {ref}")
+
+    def test_no_file_that_ships_says_the_kit_is_unreleased_or_has_no_remote_or_is_not_yet_used(self) -> None:   # RELEASE.md step 5
+        stale = ("prepared, not published", "unreleased", "No remote repository", "not yet used", "NOT YET USED",
+                 "has not been released", "Until the kit is on PyPI", "until the kit is on PyPI", "until then")
+        for name in ("README.md", "CHANGELOG.md", "docs/RELEASE.md", ".github/workflows/release.yml", "tools/make_kit_lock.py"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            for needle in stale:
+                if name == "docs/RELEASE.md" and needle in ("unreleased", "prepared, not published", "No remote repository"):
+                    continue                         # step 5 quotes the lines it tells the owner to change
+                self.assertNotIn(needle, text, f"{name}: {needle!r}")
+
+    def test_the_changelog_heading_of_this_version_is_the_first_release_and_the_readme_installs_from_pypi(self) -> None:
+        import gatedtrain_pack_kit
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn(f"## {gatedtrain_pack_kit.__version__} (first release)", changelog)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn('python -m pip install "gatedtrain-pack-kit>=0.1,<0.2"', readme)
+        self.assertIn("is the first release", readme)
+
+    def test_release_doc_step_5_is_marked_done_and_names_what_remains(self) -> None:
+        doc = (ROOT / "docs" / "RELEASE.md").read_text(encoding="utf-8")
+        step5 = doc[doc.index("5. **Make the tree say"):doc.index("6. **Tag.**")]
+        self.assertIn("Done", step5)
 
 
 if __name__ == "__main__":
