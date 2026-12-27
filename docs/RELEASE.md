@@ -48,10 +48,24 @@ Do the steps in this order. Steps 2 to 5 need the GitHub organisation and PyPI a
    - An environment named `pypi` (the name `release.yml` uses) with **required reviewers** (the trigger policy; the reviewer is
      not the person who pushed the tag), and deployments limited to `v*` tags.
    - Branch protection on `main`: pull requests, the `test` workflow green.
+
+   **Done 2026-12-27** (repository `gatedtrain/gatedtrain-pack-kit`, public, created empty). As set, and read back through the API:
+   Actions allowed, default workflow permission `read`, workflows may not approve pull requests; two tag rulesets on `refs/tags/v*`,
+   one that restricts creation to repository admins and one that blocks update, deletion and non-fast-forward with no bypass (to
+   delete a tag the owner must first disable that ruleset); environment `pypi` with the owner account as required reviewer,
+   "administrators may bypass" switched off, deployments limited to the tag pattern `v*`; a ruleset on `main` (pull request,
+   the five `test` and `package` checks green, no deletion, no force push, no bypass). One deviation from the wording above: the
+   owner account is the only reviewer and also the person who pushes the tag, so "prevent self-review" is off; add a second
+   reviewer and switch it on when there is one.
 3. **First push.** The committer identity is the repository-local `gatedtrain` identity; dates in UTC. Do not push the private
    prototype history: build one commit (or a reviewed series) of the tree to release, then push with an explicit refspec, for
    example `git push <remote> <branch>:main`. Wait until the `test` workflow is green on `main` (Python 3.12 and 3.13, `gatedtrain`
    0.8.0 and 0.8.1, and the package job).
+
+   **Done 2026-12-27**: `main` holds a clean history of the released tree (identity `gatedtrain`, UTC dates, no prototype history),
+   pushed with `git push <remote> main:main`; the `test` workflow was red once (the `package` job lacked the framework that the gate's
+   sdist tests import) and is green after the fix: all five jobs (Python 3.12 and 3.13 with `gatedtrain` 0.8.0 and 0.8.1, and `package`).
+   No tag exists and nothing was published.
 4. **PyPI.** Check that the name `gatedtrain-pack-kit` is free (not checked here: no network) and register a *pending publisher*
    for it on pypi.org (Account > Publishing): owner = the organisation, repository = `gatedtrain-pack-kit`, workflow file =
    `release.yml`, environment = `pypi`. The project is created by the first publish.
